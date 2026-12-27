@@ -91,7 +91,7 @@ footer{text-align:center;color:#5a4a28;font-size:.83rem;padding:0 14px 18px}
 </header>
 <main>
 <div class="card">
-  <details class="conds" open>
+  <details class="conds" id="condsBox" open>
     <summary>شروط ومعلومات مهمة — اقرأها قبل التسجيل</summary>
     <ol>
       <li>أن يكون الطالب من مناطق الجمعية: البلاد القديم والزنج وعذاري والصالحية.</li>
@@ -126,7 +126,7 @@ footer{text-align:center;color:#5a4a28;font-size:.83rem;padding:0 14px 18px}
       <div><label for="stage">المرحلة الدراسية</label>
         <select id="stage"><option value="">اختر المرحلة…</option><option>ابتدائية</option><option>إعدادية</option><option>ثانوية</option></select></div>
       <div><label for="grade">الصف</label>
-        <input type="text" id="grade"></div>
+        <select id="grade"><option value="">اختر المرحلة أولًا…</option></select></div>
       <div><label for="area">المنطقة</label>
         <select id="area"><option value="">اختر المنطقة…</option><option>البلاد القديم</option><option>الزنج</option><option>عذاري</option><option>الصالحية</option><option>أخرى</option></select></div>
       <div><label for="phone">رقم التواصل</label>
@@ -174,12 +174,22 @@ function clearError(){$("errorBox").classList.remove("show")}
 function go(n){
   step=n; clearError();
   [1,2,3].forEach(function(i){$("step"+i).classList.toggle("hidden",i!==n)});
+  $("condsBox").classList.toggle("hidden",n!==1);
   var spans=$("progress").children;
   for(var i=0;i<spans.length;i++) spans[i].classList.toggle("on",i<n);
   $("backBtn").classList.toggle("hidden",n===1||submitted);
   $("nextBtn").textContent = n===3 ? "إرسال التسجيل" : "التالي";
   window.scrollTo({top:0,behavior:"smooth"});
 }
+var GRADES={"ابتدائية":[1,2,3,4,5,6],"إعدادية":[1,2,3],"ثانوية":[1,2,3]};
+function fillGrades(){
+  var g=$("grade"), list=GRADES[val("stage")]||[];
+  g.innerHTML="";
+  var o=document.createElement("option"); o.value="";
+  o.textContent=list.length?"اختر الصف…":"اختر المرحلة أولًا…"; g.appendChild(o);
+  list.forEach(function(n){var op=document.createElement("option");op.value=String(n);op.textContent=String(n);g.appendChild(op)});
+}
+$("stage").addEventListener("change",fillGrades);
 $("backBtn").addEventListener("click",function(){if(step>1)go(step-1)});
 $("nextBtn").addEventListener("click",function(){
   clearError();
